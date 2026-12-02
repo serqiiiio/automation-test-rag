@@ -1,10 +1,6 @@
-
-from pathlib import Path
 from langchain.tools import tool
 
-# Directorio permitido para nuestro agente
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = PROJECT_ROOT / "workspace"
+from app.config import get_settings
 
 
 @tool
@@ -12,11 +8,11 @@ def read_file(file_path: str) -> str:
     """
     Read the content of a file inside the workspace.
     """
-
-    path = (WORKSPACE / file_path).resolve()
+    workspace = get_settings().workspace_dir.resolve()
+    path = (workspace / file_path).resolve()
 
     # Security: prevent access outside workspace
-    if not path.is_relative_to(WORKSPACE):
+    if not path.is_relative_to(workspace):
         return "Access denied: file is outside workspace."
 
     if not path.exists():
@@ -34,23 +30,24 @@ def read_file(file_path: str) -> str:
 
 
 @tool
-def list_project_files(directory: str = ".") -> str:
+def list_project_files(file_path: str = ".") -> str:
     """
     List all Python files inside a project directory,
     including files in subdirectories.
     """
 
-    path = (WORKSPACE / directory).resolve()
+    workspace = get_settings().workspace_dir.resolve()
+    path = (workspace / file_path).resolve()
 
     # Security validation
-    if not path.is_relative_to(WORKSPACE):
+    if not path.is_relative_to(workspace):
         return "Access denied: directory is outside workspace."
 
     if not path.exists():
-        return f"{directory} does not exist."
+        return f"{file_path} does not exist."
 
     if not path.is_dir():
-        return f"{directory} is not a valid directory."
+        return f"{file_path} is not a valid directory."
 
     files = sorted(path.rglob("*.py"))
 
@@ -58,7 +55,7 @@ def list_project_files(directory: str = ".") -> str:
         return "No Python files found."
 
     return "\n".join(
-        str(file.relative_to(WORKSPACE))
+        str(file.relative_to(workspace))
         for file in files
         if file.is_file()
     )
