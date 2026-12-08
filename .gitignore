@@ -13,3 +13,10 @@ venv/
 # Cachés de herramientas
 .pytest_cache/
 .ruff_cache/
+
+# Sistema operativo
+.DS_Store
+
+# Más secretos
+.env.*
+!.env.example

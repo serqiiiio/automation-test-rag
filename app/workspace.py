@@ -30,24 +30,24 @@ def read_file(file_path: str) -> str:
 
 
 @tool
-def list_project_files(file_path: str = ".") -> str:
+def list_project_files(directory: str = ".") -> str:
     """
     List all Python files inside a project directory,
     including files in subdirectories.
     """
 
     workspace = get_settings().workspace_dir.resolve()
-    path = (workspace / file_path).resolve()
+    path = (workspace / directory).resolve()
 
     # Security validation
     if not path.is_relative_to(workspace):
         return "Access denied: directory is outside workspace."
 
     if not path.exists():
-        return f"{file_path} does not exist."
+        return f"{directory} does not exist."
 
     if not path.is_dir():
-        return f"{file_path} is not a valid directory."
+        return f"{directory} is not a valid directory."
 
     files = sorted(path.rglob("*.py"))
 
